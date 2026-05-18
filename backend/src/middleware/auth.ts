@@ -47,5 +47,8 @@ export function requireRole(...roles: Role[]) {
 }
 
 export function signToken(payload: AuthPayload): string {
-  return jwt.sign(payload, env.jwtSecret, { expiresIn: env.jwtExpiresIn } as jwt.SignOptions);
+  const options: jwt.SignOptions = {
+    expiresIn: env.jwtExpiresIn as jwt.SignOptions["expiresIn"],
+  };
+  return jwt.sign(payload, env.jwtSecret, options);
 }
