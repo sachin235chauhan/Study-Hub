@@ -18,6 +18,10 @@ import ratingRoutes from "./modules/ratings/rating.routes";
 import notificationRoutes from "./modules/notifications/notification.routes";
 import analyticsRoutes from "./modules/analytics/analytics.routes";
 import aiRoutes from "./modules/ai/ai.routes";
+import bookmarkRoutes from "./modules/bookmarks/bookmark.routes";
+import recommendationRoutes from "./modules/recommendations/recommendation.routes";
+import noteRoutes from "./modules/notes/note.routes";
+import announcementRoutes from "./modules/announcements/announcement.routes";
 
 async function bootstrap(): Promise<void> {
   const app = express();
@@ -41,6 +45,10 @@ async function bootstrap(): Promise<void> {
   app.use("/api/notifications", notificationRoutes);
   app.use("/api/analytics", analyticsRoutes);
   app.use("/api/ai", aiRoutes);
+  app.use("/api/bookmarks", bookmarkRoutes);
+  app.use("/api/recommendations", recommendationRoutes);
+  app.use("/api/notes", noteRoutes);
+  app.use("/api/announcements", announcementRoutes);
 
   app.use(notFound);
   app.use(errorHandler);

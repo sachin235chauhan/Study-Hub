@@ -6,6 +6,11 @@ import { PyqModel, FileType } from "./pyq.model";
 import { requireAuth, requireRole } from "../../middleware/auth";
 import { storage } from "../../config/storage";
 import { HttpError } from "../../middleware/error";
+import {
+  notifyNewPyqInUniversity,
+  notifyPyqApproved,
+  notifyPyqRejected,
+} from "../notifications/notify";
 
 const router = Router();
 
@@ -111,6 +116,11 @@ router.post(
         approvedBy: req.user!.role === "super_admin" ? req.user!.sub : undefined,
       });
 
+      // If a super_admin uploaded directly, fan out to students immediately.
+      if (created.status === "approved") {
+        void notifyNewPyqInUniversity(created);
+      }
+
       res.status(201).json(created);
     } catch (e) {
       next(e);
@@ -132,6 +142,14 @@ router.patch(
         { new: true }
       );
       if (!updated) throw new HttpError(404, "PYQ not found");
+
+      if (status === "approved") {
+        void notifyPyqApproved(updated);
+        void notifyNewPyqInUniversity(updated);
+      } else {
+        void notifyPyqRejected(updated);
+      }
+
       res.json(updated);
     } catch (e) {
       next(e);

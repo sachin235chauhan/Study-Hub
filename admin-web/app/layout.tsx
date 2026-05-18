@@ -17,7 +17,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <nav>
               <Link href="/">Dashboard</Link>
               <Link href="/pyqs/pending">Pending PYQs</Link>
+              <Link href="/pyqs/upload">Upload PYQ</Link>
               <Link href="/universities">Universities</Link>
+              <Link href="/announcements">Announcements</Link>
               <Link href="/analytics">Analytics</Link>
               <Link href="/login">Sign in</Link>
             </nav>

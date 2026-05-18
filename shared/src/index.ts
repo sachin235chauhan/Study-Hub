@@ -86,6 +86,36 @@ export interface Notification {
   createdAt: string;
 }
 
+export interface Bookmark {
+  id: string;
+  createdAt: string;
+  pyq: PYQ;
+}
+
+export interface Note {
+  id: string;
+  title: string;
+  description?: string;
+  universityId: string;
+  subject: string;
+  fileUrl: string;
+  fileType: "pdf" | "doc" | "docx" | "image";
+  uploadedBy: string;
+  hidden: boolean;
+  upvotes: number;
+  createdAt: string;
+}
+
+export interface Announcement {
+  id: string;
+  universityId: string;
+  title: string;
+  body: string;
+  postedBy: string;
+  pinned: boolean;
+  createdAt: string;
+}
+
 // ---- API DTOs ----
 
 export interface AuthResponse {

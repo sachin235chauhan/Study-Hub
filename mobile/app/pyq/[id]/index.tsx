@@ -2,20 +2,33 @@ import { useEffect, useState } from "react";
 import { View, Text, Pressable, StyleSheet, ActivityIndicator, Platform } from "react-native";
 import { useLocalSearchParams, router } from "expo-router";
 import { WebView } from "react-native-webview";
-import { Screen } from "../../src/components/Screen";
-import { useTheme } from "../../src/theme";
-import { api } from "../../src/api/client";
+import { Screen } from "../../../src/components/Screen";
+import { useTheme } from "../../../src/theme";
+import { api } from "../../../src/api/client";
 import type { PYQ } from "@shared/index";
 
 export default function PyqViewer() {
   const t = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [pyq, setPyq] = useState<PYQ | null>(null);
+  const [bookmarked, setBookmarked] = useState(false);
 
   useEffect(() => {
     if (!id) return;
     api.get<PYQ>(`/api/pyqs/${id}`).then(setPyq).catch(() => setPyq(null));
+    // Record view (best effort) so it shows up in History + powers recommendations.
+    api.post("/api/bookmarks/history", { pyqId: id }).catch(() => undefined);
   }, [id]);
+
+  async function toggleBookmark() {
+    if (!pyq) return;
+    try {
+      const res = await api.post<{ bookmarked: boolean }>("/api/bookmarks/toggle", { pyqId: pyq.id });
+      setBookmarked(res.bookmarked);
+    } catch {
+      // ignore
+    }
+  }
 
   if (!pyq) {
     return (
@@ -59,6 +72,12 @@ export default function PyqViewer() {
       <View style={{ flexDirection: "row", gap: 12, marginTop: 12 }}>
         <Pressable onPress={onDownload} style={[styles.btn, { backgroundColor: t.primary }]}>
           <Text style={styles.btnText}>Download</Text>
+        </Pressable>
+        <Pressable
+          onPress={toggleBookmark}
+          style={[styles.btn, { backgroundColor: t.card, borderColor: t.border, borderWidth: 1 }]}
+        >
+          <Text style={[styles.btnText, { color: t.text }]}>{bookmarked ? "Saved" : "Save"}</Text>
         </Pressable>
         <Pressable
           onPress={() => router.push(`/pyq/${pyq.id}/ai`)}
