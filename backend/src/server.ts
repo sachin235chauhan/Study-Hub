@@ -26,10 +26,29 @@ import announcementRoutes from "./modules/announcements/announcement.routes";
 async function bootstrap(): Promise<void> {
   const app = express();
 
+  // Behind Render / Vercel / load balancers: trust the first proxy so that
+  // req.ip and rate-limiting work correctly.
+  app.set("trust proxy", 1);
+
   app.use(helmet());
-  app.use(cors({ origin: env.corsOrigin, credentials: true }));
+  app.use(
+    cors({
+      origin: (origin, cb) => {
+        // No origin = curl/native app, allow.
+        if (!origin) return cb(null, true);
+        if (env.corsOrigin.includes("*")) return cb(null, true);
+        if (env.corsOrigin.includes(origin)) return cb(null, true);
+        // Allow any Vercel preview deployment if a wildcard pattern is configured.
+        if (env.corsOrigin.some((o) => o.startsWith("*.") && origin.endsWith(o.slice(1)))) {
+          return cb(null, true);
+        }
+        return cb(new Error(`CORS: origin ${origin} not allowed`));
+      },
+      credentials: true,
+    })
+  );
   app.use(express.json({ limit: "2mb" }));
-  app.use(morgan("dev"));
+  app.use(morgan(env.nodeEnv === "production" ? "combined" : "dev"));
   app.use(rateLimit({ windowMs: 60_000, max: 300 }));
 
   // Static files for the local-disk storage stub

@@ -21,6 +21,7 @@ export const env = {
     accessKey: process.env.S3_ACCESS_KEY ?? "",
     secretKey: process.env.S3_SECRET_KEY ?? "",
     forcePathStyle: process.env.S3_FORCE_PATH_STYLE === "true",
+    publicBaseUrl: process.env.S3_PUBLIC_BASE_URL ?? "",
   },
   google: {
     clientId: process.env.GOOGLE_CLIENT_ID ?? "",
